@@ -7,6 +7,8 @@ import { Environment, Float, GradientTexture, Instance, Instances, Lightformer, 
 import { Bloom, EffectComposer, SMAA, TiltShift2, ToneMapping } from "@react-three/postprocessing";
 import { ToneMappingMode } from "postprocessing";
 import gsap from "gsap";
+import { startHouse } from "./house.jsx";
+import { startGuides } from "./guide.jsx";
 import { archBlock, balloonTexture, roofGeometry, stoneTexture, wallParts } from "./shapes.js";
 
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -239,10 +241,14 @@ class Guard extends Component {
   render() { return this.state.bad ? null : this.props.children; }
 }
 
-function start3D(top) {
+function canUse3D() {
   const probe = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: !window.__force3D });
-  if (!probe) return; // 그래픽 가속이 없으면 지금 그림을 그대로 씀
-  probe.getExtension("WEBGL_lose_context")?.loseContext();
+  probe?.getExtension("WEBGL_lose_context")?.loseContext();
+  return !!probe;
+}
+
+function start3D(top) {
+  if (!canUse3D()) return; // 그래픽 가속이 없으면 지금 그림을 그대로 씀
   const box = document.createElement("div");
   box.className = "scene3d"; box.setAttribute("aria-hidden", "true");
   top.prepend(box);
@@ -301,3 +307,5 @@ function motion() {
 motion();
 const top3 = document.querySelector(".top");
 if (top3) start3D(top3);
+startHouse(Guard, canUse3D);
+startGuides(Guard, canUse3D);

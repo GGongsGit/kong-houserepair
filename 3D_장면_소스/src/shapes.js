@@ -56,7 +56,7 @@ export function wallParts(curve, count, ground) {
   return { body, teeth };
 }
 
-function canvasTexture(w, h, draw) {
+export function canvasTexture(w, h, draw) {
   const c = document.createElement("canvas");
   c.width = w; c.height = h;
   draw(c.getContext("2d"), w, h);
